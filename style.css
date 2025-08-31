@@ -1,0 +1,25 @@
+body { font-family: Arial, sans-serif; margin:0; }
+.container { width: 90%; margin:auto; }
+.section { padding:2rem 0; }
+h1 { margin-bottom:1rem; }
+.btn { padding:0.7rem 1rem; border-radius:0.5rem; border:none; cursor:pointer; }
+.btn.primary { background:#047857; color:white; }
+.btn.ghost { border:1px solid #047857; background:transparent; color:#047857; }
+.card { padding:1rem; border:1px solid #ddd; margin:0.5rem; border-radius:0.5rem; }
+
+/* Simple animations */
+.reveal { opacity:0; transform:translateY(20px); transition: all 0.6s ease; }
+.reveal.visible { opacity:1; transform:none; }
+.pop.visible { animation: pop 0.5s ease; }
+@keyframes pop { from {transform:scale(0.9);} to {transform:scale(1);} }
+
+/* Toolbar */
+.anim-toolbar { background:#f8fafc; padding:0.5rem; border-bottom:1px solid #ddd; }
+.switch { position:relative; display:inline-block; width:48px; height:24px; }
+.switch input { display:none; }
+.slider { position:absolute; top:0; left:0; right:0; bottom:0; background:#ddd; border-radius:999px; }
+.slider:before { content:""; position:absolute; width:20px; height:20px; left:2px; top:2px; background:#fff; border-radius:50%; transition:0.3s; }
+input:checked + .slider { background:#047857; }
+input:checked + .slider:before { transform:translateX(24px); }
+
+.confetti { position:fixed; inset:0; pointer-events:none; }

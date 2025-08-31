@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WellSpring Family Clinic — Single Page with Modals</title>
+<meta name="description" content="Family GP, immunisations & community care in Melbourne.">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#0f172a; --muted:#475569; --card:#f8fafc;
+    --brand:#047857; --accent:#0ea5e9; --brand-ink:#065f46;
+  }
+  /* Themes */
+  html.theme-violet { --brand:#7c3aed; --accent:#ec4899; --brand-ink:#5b21b6; }
+  html.theme-amber  { --brand:#d97706; --accent:#10b981; --brand-ink:#b45309; }
+
+  *{box-sizing:border-box}
+  html:focus-within{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .container{width:min(1100px,92vw);margin-inline:auto;padding:1rem}
+  .section{padding-block:1rem}
+  .grid-2{display:grid;grid-template-columns:1fr;gap:1rem}
+  .grid-3{display:grid;grid-template-columns:1fr;gap:1rem}
+  @media (min-width:720px){ .grid-2{grid-template-columns:1fr 1fr} .grid-3{grid-template-columns:repeat(3,1fr)} }
+  h1,h2,h3{line-height:1.2;margin:0 0 .5rem}
+  .lead{color:var(--muted)}
+  a{color:var(--accent)}
+  .small{font-size:.92rem;color:var(--muted)}
+
+  /* Header & nav */
+  .site-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e7eb;z-index:30}
+  .nav-wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .logo{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--ink);text-decoration:none}
+  .nav-toggle{display:none;background:none;border:1px solid #e5e7eb;border-radius:.5rem;padding:.25rem .5rem}
+  .nav-menu{display:flex;gap:1rem;list-style:none;margin:0;padding:0}
+  .nav-menu a{display:block;padding:.7rem .6rem;border-radius:.6rem;position:relative;color:var(--ink);text-decoration:none}
+  .nav-menu a:hover,.nav-menu a:focus{background:#f1f5f9}
+  @media (max-width:760px){
+    .nav-toggle{display:block}
+    .nav-menu{display:none;flex-direction:column;position:absolute;top:56px;right:1rem;background:#fff;padding:.5rem;border:1px solid #e5e7eb;border-radius:.75rem;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+    .nav-menu.open{display:flex}
+  }
+
+  /* Toolbar */
+  .toolbar{position:sticky;top:56px;z-index:25;background:#f8fafc;border-bottom:1px solid #e5e7eb}
+  .toolbar .inner{display:flex;gap:.75rem;align-items:center;justify-content:flex-start;padding:.6rem 1rem}
+  .switch{position:relative;display:inline-block;width:48px;height:26px}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;cursor:pointer;inset:0;background:#e5e7eb;border-radius:999px;transition:.25s}
+  .slider:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.25s}
+  input:checked + .slider{background:linear-gradient(90deg,var(--brand),var(--accent))}
+  input:checked + .slider:before{transform:translateX(22px)}
+  select{padding:.4rem .6rem;border:1px solid #cbd5e1;border-radius:.5rem;font:inherit}
+
+  /* Hero */
+  .hero{position:relative;display:grid;gap:1rem;align-items:start;padding:1.5rem 1rem;border-radius:1rem;overflow:hidden}
+  .hero-bg{position:absolute;inset:-20%;background:
+    radial-gradient(60% 60% at 20% 20%, color-mix(in oklab,var(--brand) 30%, transparent) , transparent 60%),
+    radial-gradient(60% 60% at 80% 20%, color-mix(in oklab,var(--accent) 30%, transparent), transparent 60%);
+    filter:blur(18px);animation:blob 16s linear infinite}
+  @keyframes blob{0%{transform:translate(0,0) scale(1)} 50%{transform:translate(-2%,2%) scale(1.05)} 100%{transform:translate(0,0) scale(1)}}
+  .gradient-text{background:linear-gradient(90deg,var(--brand),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .underline-anim{position:relative}
+  .underline-anim::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:3px;background:linear-gradient(90deg,var(--brand),var(--accent));border-radius:2px;animation:underline 2.2s ease forwards .4s}
+  @keyframes underline{to{width:100%}}
+
+  /* Buttons */
+  .btn{display:inline-block;padding:.7rem 1rem;border-radius:.7rem;border:1px solid #cbd5e1;background:#fff;transition:transform .15s ease;background-clip:padding-box;position:relative;overflow:hidden;cursor:pointer}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:var(--brand);color:white;border-color:var(--brand)}
+  .btn.primary:hover{background:var(--brand-ink)}
+  .btn.ghost{background:transparent}
+
+  /* Cards */
+  .card{background:var(--card);padding:1rem;border-radius:1rem;border:1px solid #e5e7eb;box-shadow:0 10px 30px rgba(0,0,0,.06);transition:transform .15s ease, box-shadow .2s ease}
+  .card:hover{transform:translateY(-2px)}
+  .services .card{display:grid;gap:.5rem}
+  .service-img{width:100%;height:160px;object-fit:contain}
+
+  /* Reveal animations */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)}}
+  .reveal{opacity:0;transform:translateY(10px);transition:all .6s ease}
+  .reveal.visible{opacity:1;transform:none}
+  .fade-up.visible{animation:fadeUp .6s ease both}
+  .pop.visible{animation:pop .5s ease both}
+  .stagger > *{--delay:0}
+  .stagger > *.visible{animation-delay:calc(var(--delay) * 80ms)}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.2);backdrop-filter:saturate(110%) blur(2px);z-index:50}
+  .modal.open{display:grid}
+  .modal-dialog{width:min(720px,92vw);background:#fff;border:1px solid #e5e7eb;border-radius:1rem;box-shadow:0 20px 60px rgba(0,0,0,.15);overflow:hidden}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:1rem;border-bottom:1px solid #e5e7eb}
+  .modal-title{font-weight:700}
+  .modal-body{display:grid;gap:1rem;padding:1rem}
+  .modal-actions{display:flex;justify-content:flex-end;gap:.5rem;padding:1rem;border-top:1px solid #e5e7eb}
+  .modal-img{width:100%;height:220px;object-fit:contain;background:#f1f5f9;border-radius:.75rem;border:1px solid #e5e7eb}
+  .close-x{background:none;border:none;font-size:1.2rem;cursor:pointer}
+
+  /* Confetti (canvas) */
+  .confetti{position:fixed;inset:0;pointer-events:none}
+
+  /* Reduced motion – will be overridden if user toggles on */
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none}
+  }
+  html.force-anim .fade-up.visible{animation:fadeUp .6s ease both !important}
+  html.force-anim .pop.visible{animation:pop .5s ease both !important}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#home" style="position:absolute;left:-9999px">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="logo" href="#home" aria-label="WellSpring home">
+      <!-- inline logo -->
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect rx="12" width="64" height="64" fill="url(#g)"/><path d="M20 36c10 0 14-8 14-14 0 10 6 18 14 18-4 6-10 8-16 8s-14-2-12-12z" fill="#fff" opacity=".95"/></svg>
+      <span>WellSpring</span>
+    </a>
+    <nav aria-label="Primary" class="nav">
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">☰</button>
+      <ul id="nav-menu" class="nav-menu">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#bmi">BMI</a></li>
+        <li><a href="#appointment">Appointment</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- Toolbar: animations + theme -->
+<div class="toolbar">
+  <div class="inner container">
+    <label class="switch" title="Toggle animations">
+      <input id="anim-toggle" type="checkbox" checked />
+      <span class="slider"></span>
+    </label>
+    <span id="anim-label">Animations: On</span>
+    <span class="small" style="margin-left:.5rem">Theme:</span>
+    <select id="theme">
+      <option value="teal" selected>Teal & Sky</option>
+      <option value="violet">Violet & Pink</option>
+      <option value="amber">Amber & Emerald</option>
+    </select>
+  </div>
+</div>
+
+<main id="home" class="container section">
+  <!-- Hero -->
+  <section class="hero reveal fade-up" id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-copy">
+      <h1 class="gradient-text">Family care that grows with you</h1>
+      <p class="lead underline-anim">From routine check-ups to long-term health planning, our team is here for your whole family.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#appointment">Request an Appointment</a>
+        <a class="btn ghost" href="#services">Explore Services</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="section">
+    <h1 class="reveal fade-up">Services</h1>
+    <p class="small">Click any service to open details.</p>
+
+    <ul class="grid-3 cards stagger services">
+      <!-- General Practice -->
+      <li class="card service reveal pop" data-key="general" tabindex="0" role="button" aria-label="Open General Practice details">
+        <div class="service-img">
+          <!-- inline SVG icon -->
+          <svg viewBox="0 0 120 70" width="100%" height="100%" aria-hidden="true">
+            <rect x="5" y="10" rx="8" ry="8" width="110" height="50" fill="#e2f7ef" stroke="#10b981"/>
+            <circle cx="38" cy="35" r="13" fill="#10b981" opacity=".2"/>
+            <rect x="60" y="28" width="40" height="6" rx="3" fill="#10b981"/>
+            <rect x="60" y="38" width="32" height="6" rx="3" fill="#34d399"/>
+          </svg>
+        </div>
+        <h3>General Practice</h3>
+        <p class="small">Check-ups, scripts, care plans.</p>
+        <button class="btn ghost open-service">Learn more</button>
+      </li>
+
+      <!-- Immunisations -->
+      <li class="card service reveal pop" data-key="immunisations" tabindex="0" role="button" aria-label="Open Immunisations details">
+        <div class="service-img">
+          <svg viewBox="0 0 120 70" width="100%" height="100%" aria-hidden="true">
+            <rect x="8" y="12" rx="8" width="104" height="46" fill="#e0f2fe" stroke="#0ea5e9"/>
+            <path d="M35 43 l12-12 6 6 18-18" stroke="#0ea5e9" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="35" cy="43" r="4" fill="#0ea5e9"/>
+          </svg>
+        </div>
+        <h3>Immunisations</h3>
+        <p class="small">Flu, travel, scheduled vaccines.</p>
+        <button class="btn ghost open-service">Learn more</button>
+      </li>
+
+      <!-- Women's Health -->
+      <li class="card service reveal pop" data-key="women" tabindex="0" role="button" aria-label="Open Women's Health details">
+        <div class="service-img">
+          <svg viewBox="0 0 120 70" width="100%" height="100%" aria-hidden="true">
+            <rect x="6" y="10" rx="10" width="108" height="50" fill="#fae8ff" stroke="#a855f7"/>
+            <circle cx="60" cy="35" r="14" fill="#c084fc" opacity=".25"/>
+            <rect x="45" y="50" width="30" height="6" rx="3" fill="#a855f7"/>
+          </svg>
+        </div>
+        <h3>Women’s Health</h3>
+        <p class="small">Screenings, contraception, maternity.</p>
+        <button class="btn ghost open-service">Learn more</button>
+      </li>
+
+      <!-- Men's Health -->
+      <li class="card service reveal pop" data-key="men" tabindex="0" role="button" aria-label="Open Men's Health details">
+        <div class="service-img">
+          <svg viewBox="0 0 120 70" width="100%" height="100%" aria-hidden="true">
+            <rect x="6" y="10" rx="10" width="108" height="50" fill="#fff7ed" stroke="#f59e0b"/>
+            <rect x="30" y="24" width="60" height="22" rx="6" fill="#fed7aa"/>
+            <path d="M30 24 h60" stroke="#f59e0b" />
+          </svg>
+        </div>
+        <h3>Men’s Health</h3>
+        <p class="small">Heart checks, prostate health.</p>
+        <button class="btn ghost open-service">Learn more</button>
+      </li>
+
+      <!-- Paediatrics -->
+      <li class="card service reveal pop" data-key="kids" tabindex="0" role="button" aria-label="Open Paediatrics details">
+        <div class="service-img">
+          <svg viewBox="0 0 120 70" width="100%" height="100%" aria-hidden="true">
+            <rect x="8" y="12" rx="10" width="104" height="46" fill="#ecfccb" stroke="#84cc16"/>
+            <circle cx="45" cy="35" r="9" fill="#84cc16" opacity=".3"/>
+            <circle cx="65" cy="35" r="9" fill="#22c55e" opacity=".3"/>
+            <rect x="38" y="46" width="44" height="6" rx="3" fill="#65a30d"/>
+          </svg>
+        </div>
+        <h3>Paediatrics</h3>
+        <p class="small">Newborn to teens—growth & development.</p>
+        <button class="btn ghost open-service">Learn more</button>
+      </li>
+
+      <!-- Mental Health -->
+      <li class="card service reveal pop" data-key="mental" tabindex="0" role="button" aria-label="Open Mental Health details">
+        <div class="service-img">
+          <svg viewBox="0 0 120 70" width="100%" height="100%" aria-hidden="true">
+            <rect x="6" y="10" rx="10" width="108" height="50" fill="#eef2ff" stroke="#6366f1"/>
+            <path d="M35 42 q10-22 40 0" stroke="#6366f1" stroke-width="3" fill="none"/>
+            <circle cx="40" cy="33" r="4" fill="#6366f1"/>
+          </svg>
+        </div>
+        <h3>Mental Health</h3>
+        <p class="small">Care plans, counselling referrals.</p>
+        <button class="btn ghost open-service">Learn more</button>
+      </li>
+    </ul>
+  </section>
+
+  <!-- BMI (kept short) -->
+  <section id="bmi" class="section">
+    <h1 class="reveal fade-up">BMI Calculator</h1>
+    <form id="bmi-form" class="card reveal" novalidate>
+      <div class="grid-2">
+        <div><label for="height">Height (cm)</label><input type="number" id="height" required style="width:100%;padding:.6rem;border:1px solid #cbd5e1;border-radius:.6rem"></div>
+        <div><label for="weight">Weight (kg)</label><input type="number" id="weight" required style="width:100%;padding:.6rem;border:1px solid #cbd5e1;border-radius:.6rem"></div>
+      </div>
+      <button class="btn primary" type="submit" style="margin-top:.8rem">Calculate</button>
+      <p id="bmi-out" class="small" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- Appointment (compact) -->
+  <section id="appointment" class="section">
+    <h1 class="reveal fade-up">Appointment</h1>
+    <form id="appt" class="card reveal">
+      <div class="grid-2">
+        <input placeholder="Name" required style="padding:.6rem;border:1px solid #cbd5e1;border-radius:.6rem">
+        <input placeholder="Email" type="email" required style="padding:.6rem;border:1px solid #cbd5e1;border-radius:.6rem">
+      </div>
+      <textarea placeholder="Message" rows="4" style="width:100%;margin-top:.6rem;padding:.6rem;border:1px solid #cbd5e1;border-radius:.6rem"></textarea>
+      <button class="btn primary" type="submit" style="margin-top:.8rem">Send</button>
+      <p id="appt-status" class="small" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="about" class="section">
+  <h1 class="reveal fade-up">About</h1>
+
+  <div class="grid-2">
+    <!-- Who we are -->
+    <article class="card reveal fade-up">
+      <h3>Who we are</h3>
+      <p>
+        WellSpring Family Clinic is a community-focused general practice providing
+        compassionate, evidence-based care for every stage of life. Our GPs, nurses and
+        allied health partners work together to support preventative health, chronic
+        condition management, and family wellbeing.
+      </p>
+      <p class="small">
+        We aim for clear communication, accessibility, and continuity of care — so you feel
+        supported before, during and after every visit.
+      </p>
+    </article>
+
+    <!-- Clinic details -->
+    <aside class="card reveal fade-up">
+      <h3>Clinic details</h3>
+      <address class="small" style="line-height:1.8">
+        <strong>WellSpring Family Clinic</strong><br>
+        123 Riverside Road, Melbourne VIC 3000<br>
+        Phone: <a href="tel:+61300000000">(03) 0000 0000</a><br>
+        Email: <a href="mailto:hello@wellspringclinic.com">hello@wellspringclinic.com</a>
+      </address>
+      <div class="small" style="margin-top:.6rem">
+        <strong>Hours</strong><br>
+        Mon–Fri: 8:00 am – 6:00 pm<br>
+        Saturday: 9:00 am – 1:00 pm<br>
+        Sunday & Public Holidays: Closed
+      </div>
+
+      <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+        <a class="btn ghost" href="#services">View services</a>
+        <a class="btn primary" href="#appointment">Request appointment</a>
+      </div>
+
+      <!-- Optional mini map (static iframe) -->
+      <div style="margin-top:1rem">
+        <iframe
+          title="Map to WellSpring Family Clinic"
+          src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d12615.0!2d144.9631!3d-37.8136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sau!4v0000"
+          width="100%" height="220" style="border:0;" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<footer class="container small" style="border-top:1px solid #e5e7eb;padding-top:1rem;margin-top:2rem">
+  © 2025 WellSpring Family Clinic — ICT502 build
+</footer>
+
+<!-- Service Modal -->
+<div class="modal" id="service-modal" aria-hidden="true" aria-labelledby="service-title" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title" id="service-title">Service</div>
+      <button class="close-x" aria-label="Close modal" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="service-image" class="modal-img"></div>
+      <div id="service-content"></div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn ghost" href="#services">Back to Services</a>
+      <a class="btn primary" href="#appointment">Request Appointment</a>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* Mobile nav */
+const toggle=document.querySelector('.nav-toggle'); const menu=document.getElementById('nav-menu');
+if(toggle&&menu){ toggle.addEventListener('click',()=>{ const o=menu.classList.toggle('open'); toggle.setAttribute('aria-expanded',String(o)); }); }
+
+/* Animation toggle + theme */
+const html=document.documentElement;
+const animToggle=document.getElementById('anim-toggle');
+const animLabel=document.getElementById('anim-label');
+function setAnim(on){ animLabel.textContent='Animations: '+(on?'On':'Off'); html.classList.toggle('force-anim', on); }
+animToggle.addEventListener('change',()=>setAnim(animToggle.checked)); setAnim(true);
+
+const themeSel=document.getElementById('theme');
+function setTheme(val){ html.classList.remove('theme-violet','theme-amber'); if(val==='violet') html.classList.add('theme-violet'); if(val==='amber') html.classList.add('theme-amber'); }
+themeSel.addEventListener('change',()=>setTheme(themeSel.value)); setTheme('teal');
+
+/* Reveal observer */
+const io=new IntersectionObserver(ents=>{ ents.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} });},{threshold:0.15});
+document.querySelectorAll('.reveal, .pop').forEach((el,i)=>{ el.style.setProperty('--delay',i); io.observe(el); });
+
+/* Service data (content + SVGs reused) */
+const serviceMap={
+  general:{ title:'General Practice', html:`<p>Comprehensive family medicine: health checks, repeat scripts, chronic disease management and preventative care.</p>
+  <ul><li>Standard consults</li><li>Chronic care plans</li><li>Pathology referrals</li></ul>`},
+  immunisations:{ title:'Immunisations', html:`<p>Flu, travel and schedule vaccines delivered safely with evidence-based guidance.</p>
+  <ul><li>Adult & child vaccines</li><li>Travel advice</li><li>Seasonal clinics</li></ul>`},
+  women:{ title:'Women’s Health', html:`<p>Whole-of-life care including screenings, contraception and antenatal shared care.</p>
+  <ul><li>Pap smears & screening</li><li>Contraceptive advice</li><li>Maternity referrals</li></ul>`},
+  men:{ title:'Men’s Health', html:`<p>Cardiovascular risk checks, prostate screening discussions and preventative care.</p>
+  <ul><li>Heart checks</li><li>Prostate health</li><li>Lifestyle support</li></ul>`},
+  kids:{ title:'Paediatrics', html:`<p>Newborn to teens: vaccinations, growth checks and developmental milestones.</p>
+  <ul><li>Growth monitoring</li><li>Feeding & sleep</li><li>School-age checks</li></ul>`},
+  mental:{ title:'Mental Health', html:`<p>Compassionate support with GP mental health care plans and counselling referrals.</p>
+  <ul><li>MHCPs</li><li>Anxiety & low mood</li><li>Referral pathways</li></ul>`},
+};
+
+/* Service modal logic */
+const modal=document.getElementById('service-modal');
+const modalTitle=document.getElementById('service-title');
+const modalImg=document.getElementById('service-image');
+const modalContent=document.getElementById('service-content');
+const closeBtn=document.getElementById('modal-close');
+
+function serviceSVG(key){
+  // reuse same inline SVGs from cards for consistency (lightweight)
+  const svgs={
+    general:`<svg viewBox="0 0 120 70"><rect x="5" y="10" rx="8" width="110" height="50" fill="#e2f7ef" stroke="#10b981"/><circle cx="38" cy="35" r="13" fill="#10b981" opacity=".2"/><rect x="60" y="28" width="40" height="6" rx="3" fill="#10b981"/><rect x="60" y="38" width="32" height="6" rx="3" fill="#34d399"/></svg>`,
+    immunisations:`<svg viewBox="0 0 120 70"><rect x="8" y="12" rx="8" width="104" height="46" fill="#e0f2fe" stroke="#0ea5e9"/><path d="M35 43 l12-12 6 6 18-18" stroke="#0ea5e9" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="35" cy="43" r="4" fill="#0ea5e9"/></svg>`,
+    women:`<svg viewBox="0 0 120 70"><rect x="6" y="10" rx="10" width="108" height="50" fill="#fae8ff" stroke="#a855f7"/><circle cx="60" cy="35" r="14" fill="#c084fc" opacity=".25"/><rect x="45" y="50" width="30" height="6" rx="3" fill="#a855f7"/></svg>`,
+    men:`<svg viewBox="0 0 120 70"><rect x="6" y="10" rx="10" width="108" height="50" fill="#fff7ed" stroke="#f59e0b"/><rect x="30" y="24" width="60" height="22" rx="6" fill="#fed7aa"/><path d="M30 24 h60" stroke="#f59e0b"/></svg>`,
+    kids:`<svg viewBox="0 0 120 70"><rect x="8" y="12" rx="10" width="104" height="46" fill="#ecfccb" stroke="#84cc16"/><circle cx="45" cy="35" r="9" fill="#84cc16" opacity=".3"/><circle cx="65" cy="35" r="9" fill="#22c55e" opacity=".3"/><rect x="38" y="46" width="44" height="6" rx="3" fill="#65a30d"/></svg>`,
+    mental:`<svg viewBox="0 0 120 70"><rect x="6" y="10" rx="10" width="108" height="50" fill="#eef2ff" stroke="#6366f1"/><path d="M35 42 q10-22 40 0" stroke="#6366f1" stroke-width="3" fill="none"/><circle cx="40" cy="33" r="4" fill="#6366f1"/></svg>`
+  };
+  return svgs[key]||'';
+}
+
+function openService(key){
+  const data=serviceMap[key]; if(!data) return;
+  modalTitle.textContent=data.title;
+  modalImg.innerHTML=serviceSVG(key);
+  modalContent.innerHTML=data.html;
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+  closeBtn.focus();
+}
+function closeService(){
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+}
+
+document.querySelectorAll('.service, .open-service').forEach(el=>{
+  el.addEventListener('click',(e)=>{
+    const card=e.currentTarget.closest('.service') || e.currentTarget;
+    const key=card?.dataset.key || card?.dataset.key || card?.dataset?.service || card?.dataset?.key;
+    openService(key);
+  });
+  el.addEventListener('keydown',(e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); const key=e.currentTarget.dataset.key; openService(key); }});
+});
+closeBtn.addEventListener('click', closeService);
+modal.addEventListener('click', (e)=>{ if(e.target===modal) closeService(); });
+window.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && modal.classList.contains('open')) closeService(); });
+
+/* BMI calc */
+document.getElementById('bmi-form')?.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const h=parseFloat(document.getElementById('height').value)/100;
+  const w=parseFloat(document.getElementById('weight').value);
+  if(!h||!w){ document.getElementById('bmi-out').textContent='Please enter height and weight.'; return; }
+  const bmi=(w/(h*h)).toFixed(1);
+  let cat='Normal'; if(bmi<18.5) cat='Underweight'; else if(bmi>=25 && bmi<30) cat='Overweight'; else if(bmi>=30) cat='Obese';
+  document.getElementById('bmi-out').innerHTML=`Your BMI is <strong>${bmi}</strong> — ${cat}.`;
+});
+
+/* Appointment (demo) + confetti */
+const appt=document.getElementById('appt'); const apptStatus=document.getElementById('appt-status');
+appt?.addEventListener('submit',(e)=>{ e.preventDefault(); apptStatus.textContent='Thanks! We will contact you shortly.'; confettiBurst(); });
+
+/* Confetti */
+const canvas=document.getElementById('confetti'); const ctx=canvas.getContext('2d');
+function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+window.addEventListener('resize', resize); resize();
+let parts=[], raf;
+function confettiBurst(){
+  const colors=['#10b981','#0ea5e9','#f59e0b','#ef4444','#8b5cf6'];
+  for(let i=0;i<80;i++){
+    parts.push({x:canvas.width/2,y:canvas.height/3,vx:(Math.random()-0.5)*6,vy:Math.random()*-4-2,g:.15,s:2+Math.random()*3,a:1,c:colors[Math|Math.random()*colors.length]});
+  }
+  if(!raf) animate();
+}
+function animate(){
+  raf=requestAnimationFrame(animate);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  parts=parts.filter(p=>p.a>0);
+  for(const p of parts){ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.a-=.008; ctx.globalAlpha=Math.max(p.a,0); ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,p.s,p.s); }
+  if(parts.length===0){ cancelAnimationFrame(raf); raf=null; }
+}
+</script>
+</body>
+</html>
